@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | Patitas en Comunidad</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+    <style>
+        .caja-auth {
+            max-width: 420px;
+            margin: 60px auto;
+            background: white;
+            padding: 35px 40px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+        .caja-auth h2 {
+            text-align: center;
+            color: #74304e;
+            margin-bottom: 25px;
+        }
+        .caja-auth label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+        .caja-auth input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .caja-auth button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            background: #b34070;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .caja-auth button:hover {
+            background: #c94f7c;
+        }
+        .mensaje {
+            margin-top: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .links-auth {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .links-auth a {
+            color: #b34070;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Patitas en Comunidad</h1>
+        <p>Crea tu cuenta</p>
+        <nav>
+            <a href="/html/index.html">Inicio</a>
+            <a href="/html/login.html">Iniciar sesión</a>
+            
+        </nav>
+    </header>
+
+    <main>
+        <div class="caja-auth">
+            <h2>Crear cuenta</h2>
+
+            <form id="formRegistro">
+                <label for="nombre">Nombre completo</label>
+                <input type="text" id="nombre" required placeholder="Tu nombre">
+
+                <label for="correo">Correo electrónico</label>
+                <input type="email" id="correo" required placeholder="tu@correo.com">
+
+                <label for="password">Contraseña (mínimo 6 caracteres)</label>
+                <input type="password" id="password" required minlength="6" placeholder="Crea una contraseña">
+
+                <button type="submit">Registrarme</button>
+            </form>
+
+            <div id="mensaje" class="mensaje"></div>
+
+            <div class="links-auth">
+                ¿Ya tienes cuenta? <a href="/html/login.html">Inicia sesión</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Patitas en Comunidad — Proyecto escolar</p>
+    </footer>
+
+    <script>
+        const form = document.getElementById("formRegistro");
+        const mensaje = document.getElementById("mensaje");
+
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById("nombre").value.trim();
+            const correo = document.getElementById("correo").value.trim();
+            const password = document.getElementById("password").value;
+
+            mensaje.textContent = "Registrando...";
+            mensaje.style.color = "#555";
+
+            try {
+                const res = await fetch("/api/registro", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ nombre, correo, password })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    mensaje.style.color = "green";
+                    mensaje.textContent = data.mensaje;
+                    setTimeout(() => {
+                        window.location.href = "/html/login.html";
+                    }, 1500);
+                } else {
+                    mensaje.style.color = "red";
+                    mensaje.textContent = data.mensaje;
+                }
+            } catch (error) {
+                mensaje.style.color = "red";
+                mensaje.textContent = "Error de conexión con el servidor.";
+            }
+        });
+    </script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

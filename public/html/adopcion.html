@@ -14,6 +14,7 @@
 
         <nav>
            <a href="/html/index.html">Volver al inicio</a>
+         
         </nav>
     </header>
 
@@ -25,7 +26,14 @@
             Antes de una adopción real, se debe confirmar la información
             y contactar a la persona o refugio responsable.
         </p>
-
+<div style="max-width: 500px; margin: 20px auto 30px auto;">
+            <input 
+                type="text" 
+                id="buscadorPerritos" 
+                placeholder="🔍 Buscar por nombre, edad o característica (ej. cachorro, juguetón)..." 
+                style="width: 100%; padding: 12px 16px; border: 2px solid #e0c3d0; border-radius: 25px; font-size: 15px; outline: none;"
+            >
+        </div>
         <div id="listaPerritos" class="contenedor-perritos">
             <p>Cargando los perfiles...</p>
         </div>
@@ -36,5 +44,7 @@
     </footer>
 
      <script src="/js/adopcion.js"></script>
+     <script src="/js/auth.js"></script>
+       
 </body>
 </html>

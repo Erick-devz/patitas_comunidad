@@ -2,15 +2,70 @@ require("dotenv").config();
 const path = require("path");
 const express = require("express");
 const bcrypt = require("bcrypt");
-const crypto = require("crypto");
+const session = require("express-session");
+const cookieParser = require("cookie-parser");
 const conexion = require("./database");
 
 const app = express();
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
-
 const puerto = process.env.PORT || 3000;
 
+// ======================
+// 1. MIDDLEWARES GLOBALES Y SESIONES
+// ======================
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+
+app.use(session({
+    secret: process.env.SESSION_SECRET || "patitas_secreto_escolar_2026",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 2, // 2 horas
+        httpOnly: true
+    }
+}));
+
+// ======================
+// 2. MIDDLEWARES DE SEGURIDAD / PROTECCIÓN
+// ======================
+function verificarSesionHTML(req, res, next) {
+    if (req.session && req.session.usuario) {
+        return next();
+    }
+    return res.redirect("/html/login.html");
+}
+
+function requiereLogin(req, res, next) {
+    if (!req.session || !req.session.usuario) {
+        return res.status(401).json({ mensaje: "Debes iniciar sesión." });
+    }
+    next();
+}
+
+// ======================
+// 3. PROTECCIÓN DE LAS 3 WEB APPS (ANTES DE express.static)
+// ======================
+app.get("/html/solicitudes.html", verificarSesionHTML, (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "html", "solicitudes.html"));
+});
+
+app.get("/html/adopcion.html", verificarSesionHTML, (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "html", "adopcion.html"));
+});
+
+app.get("/html/calculadora.html", verificarSesionHTML, (req, res) => {
+    res.sendFile(path.join(__dirname, "public", "html", "calculadora.html"));
+});
+
+// ======================
+// 4. ARCHIVOS ESTÁTICOS PÚBLICOS
+// ======================
+app.use(express.static(path.join(__dirname, "public")));
+
+// ======================
+// 5. FUNCIONES DE VALIDACIÓN
+// ======================
 function esEnteroPositivo(valor) {
     const n = Number(valor);
     return Number.isInteger(n) && n > 0;
@@ -34,75 +89,113 @@ function telefonoValido(telefono) {
     return /^[0-9+\-\s]{7,20}$/.test(limpio);
 }
 
-
-const sesiones = new Map(); 
-
-function crearToken() {
-    return crypto.randomBytes(24).toString("hex");
-}
-
-function sesionValida(token) {
-    if (!token || !sesiones.has(token)) return false;
-    if (Date.now() > sesiones.get(token)) {
-        sesiones.delete(token);
-        return false;
-    }
-    return true;
-}
-
-// Middleware: protege rutas de administrador
-function requiereLogin(req, res, next) {
-    const token = req.headers.authorization;
-    if (!sesionValida(token)) {
-        return res.status(401).json({
-            mensaje: "Debes iniciar sesión para ver las solicitudes."
-        });
-    }
-    next();
-}
-
-// ============================================
-// 3. RUTA PRINCIPAL
-// ============================================
+// ======================
+// 6. RUTA PRINCIPAL Y AUTENTICACIÓN
+// ======================
 app.get("/", (req, res) => {
     res.redirect("/html/index.html");
 });
 
-// ============================================
-// 4. LOGIN DE ADMINISTRADOR
-// ============================================
+app.post("/api/registro", async (req, res) => {
+    const { nombre, correo, password } = req.body;
+
+    if (!textoValido(nombre, 3, 80)) {
+        return res.status(400).json({ mensaje: "El nombre debe tener entre 3 y 80 caracteres." });
+    }
+    if (!correoValido(correo)) {
+        return res.status(400).json({ mensaje: "Correo no válido." });
+    }
+    if (!textoValido(password, 6, 50)) {
+        return res.status(400).json({ mensaje: "La contraseña debe tener al menos 6 caracteres." });
+    }
+
+    try {
+        const [existe] = await conexion.execute(
+            "SELECT idUsuario FROM usuarios WHERE correo = ?",
+            [correo.trim()]
+        );
+
+        if (existe.length > 0) {
+            return res.status(400).json({ mensaje: "Ese correo ya está registrado." });
+        }
+
+        const passwordHash = await bcrypt.hash(password, 10);
+
+        await conexion.execute(
+            `INSERT INTO usuarios (nombre, correo, passwordHash, rol)
+             VALUES (?, ?, ?, ?)`,
+            [nombre.trim(), correo.trim(), passwordHash, "moderador"]
+        );
+
+        res.status(201).json({ mensaje: "Usuario registrado correctamente. Ya puedes iniciar sesión." });
+    } catch (error) {
+        console.error("Error en registro:", error.message);
+        res.status(500).json({ mensaje: "No se pudo registrar el usuario." });
+    }
+});
+
 app.post("/api/login", async (req, res) => {
-    const { usuario, password } = req.body;
+    const { correo, password } = req.body;
 
-    if (!usuario || !password) {
-        return res.status(400).json({ mensaje: "Escribe usuario y contraseña." });
+    if (!correo || !password) {
+        return res.status(400).json({ mensaje: "Escribe correo y contraseña." });
     }
 
-    const adminUser = process.env.ADMIN_USER;
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    try {
+        const [usuarios] = await conexion.execute(
+            "SELECT idUsuario, nombre, correo, passwordHash, rol FROM usuarios WHERE correo = ?",
+            [correo.trim()]
+        );
 
-    if (!adminUser || !adminPassword) {
-        return res.status(500).json({ mensaje: "El acceso de administrador no está configurado." });
+        if (usuarios.length === 0) {
+            return res.status(401).json({ mensaje: "Correo o contraseña incorrectos." });
+        }
+
+        const usuario = usuarios[0];
+        const coincide = await bcrypt.compare(password, usuario.passwordHash);
+
+        if (!coincide) {
+            return res.status(401).json({ mensaje: "Correo o contraseña incorrectos." });
+        }
+
+        req.session.usuario = {
+            id: usuario.idUsuario,
+            nombre: usuario.nombre,
+            correo: usuario.correo,
+            rol: usuario.rol
+        };
+
+        res.json({
+            mensaje: "Inicio de sesión correcto.",
+            usuario: req.session.usuario
+        });
+    } catch (error) {
+        console.error("Error en login:", error.message);
+        res.status(500).json({ mensaje: "Error al iniciar sesión." });
     }
+});
 
-    if (usuario.trim() !== adminUser || password !== adminPassword) {
-        return res.status(401).json({ mensaje: "Usuario o contraseña incorrectos." });
-    }
-
-    const token = crearToken();
-    sesiones.set(token, Date.now() + 2 * 60 * 60 * 1000); // 2 horas
-
-    res.json({
-        mensaje: "Inicio de sesión correcto.",
-        token: token
+app.post("/api/logout", (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).json({ mensaje: "No se pudo cerrar la sesión." });
+        }
+        res.clearCookie("connect.sid");
+        res.json({ mensaje: "Sesión cerrada correctamente." });
     });
 });
 
-// ============================================
-// 5. RUTAS PÚBLICAS
-// ============================================
+app.get("/api/usuario-actual", (req, res) => {
+    if (req.session && req.session.usuario) {
+        res.json({ logueado: true, usuario: req.session.usuario });
+    } else {
+        res.json({ logueado: false });
+    }
+});
 
-// Probar conexión a la base de datos
+// ======================
+// 7. RUTAS DE LA BASE DE DATOS Y WEB APPS
+// ======================
 app.get("/api/prueba-db", async (req, res) => {
     try {
         const [filas] = await conexion.execute("SELECT DATABASE() AS baseConectada");
@@ -113,7 +206,7 @@ app.get("/api/prueba-db", async (req, res) => {
     }
 });
 
-// Listar perritos disponibles para adopción
+// Web App 2: Listar perritos disponibles para adopción
 app.get("/api/perritos", async (req, res) => {
     try {
         const [perritos] = await conexion.execute(
@@ -132,11 +225,10 @@ app.get("/api/perritos", async (req, res) => {
     }
 });
 
-// Crear solicitud de adopción
+// Web App 2: Crear solicitud de adopción
 app.post("/api/solicitudes-adopcion", async (req, res) => {
     const { idAnimal, nombrePersona, telefono, correo, mensaje } = req.body;
 
-    // Validaciones del backend (no confiamos en el frontend)
     if (!esEnteroPositivo(idAnimal)) {
         return res.status(400).json({ mensaje: "El id del animal no es válido." });
     }
@@ -170,7 +262,6 @@ app.post("/api/solicitudes-adopcion", async (req, res) => {
         res.status(201).json({ mensaje: "Tu solicitud se guardó correctamente." });
     } catch (error) {
         console.error("Error al guardar la solicitud:", error.message);
-
         if (error.code === "ER_NO_REFERENCED_ROW_2") {
             return res.status(400).json({ mensaje: "El animal indicado no existe." });
         }
@@ -178,11 +269,7 @@ app.post("/api/solicitudes-adopcion", async (req, res) => {
     }
 });
 
-// ============================================
-// 6. RUTAS PROTEGIDAS (necesitan login)
-// ============================================
-
-// Listar todas las solicitudes
+// Web App 1 (Protegida): Listar todas las solicitudes
 app.get("/api/solicitudes-adopcion", requiereLogin, async (req, res) => {
     try {
         const [solicitudes] = await conexion.execute(
@@ -200,7 +287,7 @@ app.get("/api/solicitudes-adopcion", requiereLogin, async (req, res) => {
     }
 });
 
-// Cambiar estado de una solicitud
+// Web App 1 (Protegida): Cambiar estado de una solicitud
 app.patch("/api/solicitudes-adopcion/:id/estado", requiereLogin, async (req, res) => {
     const idSolicitud = Number(req.params.id);
     const { estadoSolicitud } = req.body;
@@ -230,9 +317,9 @@ app.patch("/api/solicitudes-adopcion/:id/estado", requiereLogin, async (req, res
     }
 });
 
-// ============================================
-// 7. INICIAR SERVIDOR
-// ============================================
+// ======================
+// 8. INICIAR SERVIDOR
+// ======================
 app.listen(puerto, () => {
     console.log("Servidor iniciado en http://localhost:" + puerto);
 });

@@ -28,7 +28,7 @@ async function iniciarSesion() {
                 password: password
             })
         });
-
+        
         const resultado = await respuesta.json();
 
         if (!respuesta.ok) {

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Cuidados | Patitas en Comunidad</title>
+    <link rel="stylesheet" href="/css/estilos.css">
+    <style>
+        .contenedor-calc {
+            max-width: 650px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px 40px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        }
+        .contenedor-calc h2 {
+            text-align: center;
+            color: #74304e;
+            margin-bottom: 10px;
+        }
+        .subtitulo-calc {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        @media (max-width: 600px) {
+            .grid-form {
+                grid-template-columns: 1fr;
+            }
+        }
+        .campo-calc label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .campo-calc input,
+        .campo-calc select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            background: #fff;
+        }
+        .btn-calcular {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #b34070;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-calcular:hover {
+            background: #c94f7c;
+        }
+        .panel-resultados {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: #fdf6f9;
+            border: 2px solid #f0d4e0;
+            border-radius: 14px;
+        }
+        .panel-resultados h3 {
+            color: #74304e;
+            margin-top: 0;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .tarjetas-res {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .tarjeta-dato {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .tarjeta-dato span {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .tarjeta-dato strong {
+            font-size: 20px;
+            color: #b34070;
+        }
+        .consejo-box {
+            background: white;
+            padding: 15px;
+            border-left: 4px solid #b34070;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Patitas en Comunidad</h1>
+        <p>Calculadora de Nutrición y Presupuesto Canino</p>
+        <nav>
+            <a href="/html/index.html">Inicio</a>
+            <a href="/html/adopcion.html">Perritos en adopción</a>
+            <a href="/html/solicitudes.html">Solicitudes</a>
+            <a href="/html/calculadora.html">Calculadora</a>
+          
+        </nav>
+    </header>
+
+    <main>
+        <div class="contenedor-calc">
+            <h2>Planifica los cuidados de tu futuro perrito</h2>
+            <p class="subtitulo-calc">Calcula su ración diaria de alimento, hidratación y presupuesto mensual estimado antes de adoptar.</p>
+
+            <form id="formCalculadora">
+                <div class="grid-form">
+                    <div class="campo-calc">
+                        <label for="peso">Peso del perrito (kg)</label>
+                        <input type="number" id="peso" min="1" max="90" step="0.5" required placeholder="Ej. 12.5">
+                    </div>
+
+                    <div class="campo-calc">
+                        <label for="etapa">Etapa de vida</label>
+                        <select id="etapa" required>
+                            <option value="cachorro">Cachorro (2 a 12 meses)</option>
+                            <option value="adulto" selected>Adulto (1 a 7 años)</option>
+                            <option value="senior">Senior (+7 años)</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-calc">
+                        <label for="actividad">Nivel de actividad</label>
+                        <select id="actividad" required>
+                            <option value="baja">Baja (tranquilo / interior)</option>
+                            <option value="media" selected>Media (paseos diarios)</option>
+                            <option value="alta">Alta (muy activo / corredor)</option>
+                        </select>
+                    </div>
+
+                    <div class="campo-calc">
+                        <label for="gama">Calidad del alimento</label>
+                        <select id="gama" required>
+                            <option value="economica">Económica (~$45 MXN/kg)</option>
+                            <option value="estandar" selected>Estándar (~$85 MXN/kg)</option>
+                            <option value="premium">Premium (~$145 MXN/kg)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-calcular">Calcular plan de cuidados</button>
+            </form>
+
+            <div id="resultados" class="panel-resultados">
+                <h3>Resultado del Plan Mensual</h3>
+                <div class="tarjetas-res">
+                    <div class="tarjeta-dato">
+                        <span>Croquetas al día</span>
+                        <strong id="resGramos">0 g</strong>
+                    </div>
+                    <div class="tarjeta-dato">
+                        <span>Agua recomendada</span>
+                        <strong id="resAgua">0 L</strong>
+                    </div>
+                    <div class="tarjeta-dato">
+                        <span>Alimento al mes</span>
+                        <strong id="resKilosMes">0 kg</strong>
+                    </div>
+                    <div class="tarjeta-dato">
+                        <span>Presupuesto total/mes</span>
+                        <strong id="resCosto">$0 MXN</strong>
+                    </div>
+                </div>
+                <div class="consejo-box" id="resConsejo"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Patitas en Comunidad — Proyecto escolar</p>
+    </footer>
+
+    <script>
+        document.getElementById("formCalculadora").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const peso = parseFloat(document.getElementById("peso").value);
+            const etapa = document.getElementById("etapa").value;
+            const actividad = document.getElementById("actividad").value;
+            const gama = document.getElementById("gama").value;
+
+            if (isNaN(peso) || peso <= 0) return;
+
+            // 1. Porcentaje de peso corporal según etapa
+            let porcentaje = 0.025; // Adulto base 2.5%
+            let comidasDia = 2;
+            let fondoVet = 250; // Fondo mensual preventivo MXN
+
+            if (etapa === "cachorro") {
+                porcentaje = 0.055; // 5.5%
+                comidasDia = 3;
+                fondoVet = 400; // Vacunas iniciales
+            } else if (etapa === "senior") {
+                porcentaje = 0.020; // 2.0%
+                comidasDia = 2;
+                fondoVet = 350; // Chequeos senior
+            }
+
+            // 2. Ajuste por actividad
+            if (actividad === "baja") porcentaje -= 0.003;
+            if (actividad === "alta") porcentaje += 0.005;
+
+            // 3. Cálculos diarios y mensuales
+            const gramosDia = Math.round(peso * 1000 * porcentaje);
+            const gramosPorComida = Math.round(gramosDia / comidasDia);
+            const aguaLitros = ((peso * 60) / 1000).toFixed(2); // 60 ml por kg
+            const kilosMes = ((gramosDia * 30) / 1000).toFixed(1);
+
+            const preciosKg = { economica: 45, estandar: 85, premium: 145 };
+            const costoAlimento = Math.round(kilosMes * preciosKg[gama]);
+            const presupuestoTotal = costoAlimento + fondoVet;
+
+            // 4. Mostrar en pantalla
+            document.getElementById("resGramos").textContent = `${gramosDia} g`;
+            document.getElementById("resAgua").textContent = `${aguaLitros} L / día`;
+            document.getElementById("resKilosMes").textContent = `${kilosMes} kg`;
+            document.getElementById("resCosto").textContent = `$${presupuestoTotal} MXN`;
+
+            document.getElementById("resConsejo").innerHTML = `
+                <strong>Recomendación de alimentación y salud:</strong><br>
+                Divide su ración en <strong>${comidasDia} porciones de ~${gramosPorComida} g</strong> al día. 
+                El presupuesto mensual incluye <strong>$${costoAlimento} MXN</strong> de alimento más 
+                <strong>$${fondoVet} MXN</strong> sugeridos para desparasitación y vacunas preventivas.
+            `;
+
+            document.getElementById("resultados").style.display = "block";
+        });
+    </script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

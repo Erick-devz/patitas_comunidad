@@ -7,7 +7,7 @@ formularioReporte.addEventListener("submit", function(evento) {
         formularioReporte.reportValidity();
         return;
     }
-
+    
     const tipoAnimal = document.getElementById("tipoAnimal").value.trim();
     const descripcion = document.getElementById("descripcion").value.trim();
     const zona = document.getElementById("zona").value.trim();

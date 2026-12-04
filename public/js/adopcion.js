@@ -30,7 +30,6 @@ async function cargarPerritos() {
 
             const nombre = document.createElement("h3");
             nombre.textContent = perrito.nombre;
-
             const edad = document.createElement("p");
             edad.textContent = "Edad: " + perrito.edad;
 
