@@ -69,9 +69,8 @@
         <h1>Patitas en Comunidad</h1>
         <p>Crea tu cuenta</p>
         <nav>
-          <a href="index.html">Inicio</a>
-<a href="login.html">Iniciar sesión</a>
-            
+            <a href="index.html">Inicio</a>
+            <a href="login.html">Iniciar sesión</a>
         </nav>
     </header>
 
@@ -95,7 +94,7 @@
             <div id="mensaje" class="mensaje"></div>
 
             <div class="links-auth">
-                ¿Ya tienes cuenta? <a href="/html/login.html">Inicia sesión</a>
+                ¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a>
             </div>
         </div>
     </main>
@@ -131,7 +130,7 @@
                     mensaje.style.color = "green";
                     mensaje.textContent = data.mensaje;
                     setTimeout(() => {
-                        window.location.href = "/html/login.html";
+                        window.location.href = "login.html";
                     }, 1500);
                 } else {
                     mensaje.style.color = "red";
@@ -143,6 +142,6 @@
             }
         });
     </script>
-    <script src="/js/auth.js"></script>
+    <script src="../js/auth.js"></script>
 </body>
 </html>

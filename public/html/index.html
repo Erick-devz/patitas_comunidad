@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/estilos.css">
-    <title>Patitas en Comunidad</title> 
+    <title>Patitas en Comunidad</title>
 </head>
 <body>
 
@@ -25,6 +25,8 @@
             <a href="calculadora.html">Calculadora</a>
         </nav>
     </header>
+
+    <div id="bienvenidaUsuario" style="display: none; background: #fff0f6; border-left: 5px solid #b34070; color: #74304e; padding: 12px 20px; margin: 15px auto; max-width: 960px; border-radius: 8px; font-weight: bold;"></div>
 
     <main>
 
@@ -242,7 +244,56 @@
     <footer>
         <p>Patitas en Comunidad — Proyecto escolar</p>
     </footer>
-    <script src="/js/app.js"></script>
-    <script src="/js/auth.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const banner = document.getElementById("bienvenidaUsuario");
+            if (!banner) return;
+
+            const mostrarBienvenida = (nombre) => {
+                if (!nombre) return;
+                banner.textContent = `¡Bienvenido, ${nombre}! Qué gusto tenerte en Patitas en Comunidad.`;
+                banner.style.display = "block";
+            };
+
+            try {
+                const res = await fetch("/api/usuario");
+                if (res.ok) {
+                    const data = await res.json();
+                    const nombre = data?.usuario?.nombre || data?.nombre;
+                    if (nombre) {
+                        mostrarBienvenida(nombre);
+                        return;
+                    }
+                }
+            } catch (e) {
+                // En entorno estático (GitHub Pages) no hay /api/usuario
+            }
+
+            try {
+                const guardado = localStorage.getItem("usuario") || sessionStorage.getItem("usuario");
+                if (guardado) {
+                    const parsed = JSON.parse(guardado);
+                    if (parsed?.nombre) {
+                        mostrarBienvenida(parsed.nombre);
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            const cookieCorreo = document.cookie
+                .split("; ")
+                .find((row) => row.startsWith("usuario_recordado="));
+
+            if (cookieCorreo) {
+                const valor = decodeURIComponent(cookieCorreo.split("=")[1] || "").trim();
+                if (valor) {
+                    mostrarBienvenida(valor);
+                }
+            }
+        });
+    </script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
 </body>
 </html>

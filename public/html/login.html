@@ -87,9 +87,9 @@
         <h1>Patitas en Comunidad</h1>
         <p>Inicia sesión para continuar</p>
         <nav>
-         <a href="index.html">Inicio</a>
-        <a href="Registro.html">Registrarse</a>
-     </nav>
+            <a href="index.html">Inicio</a>
+            <a href="Registro.html">Registrarse</a>
+        </nav>
     </header>
 
     <main>
@@ -115,6 +115,7 @@
 
             <div class="links-auth">
                 ¿No tienes cuenta? <a href="Registro.html">Regístrate aquí</a>
+            </div>
         </div>
     </main>
 
@@ -130,7 +131,7 @@
         document.addEventListener("DOMContentLoaded", () => {
             const cookies = document.cookie.split('; ');
             const cookieCorreo = cookies.find(row => row.startsWith('usuario_recordado='));
-            
+
             if (cookieCorreo) {
                 const correoGuardado = decodeURIComponent(cookieCorreo.split('=')[1]);
                 document.getElementById("correo").value = correoGuardado;
@@ -159,6 +160,10 @@
                 const data = await res.json();
 
                 if (res.ok) {
+                    if (data?.usuario) {
+                        localStorage.setItem("usuario", JSON.stringify(data.usuario));
+                    }
+
                     // Guardar cookie por 7 días si marcó la casilla, o borrarla si no
                     if (recordar) {
                         document.cookie = `usuario_recordado=${encodeURIComponent(correo)}; max-age=604800; path=/`;
@@ -169,7 +174,7 @@
                     mensaje.style.color = "green";
                     mensaje.textContent = "¡Bienvenido " + data.usuario.nombre + "!";
                     setTimeout(() => {
-                       window.location.href = "index.html";
+                        window.location.href = "index.html";
                     }, 1000);
                 } else {
                     mensaje.style.color = "red";
