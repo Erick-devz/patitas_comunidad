@@ -124,6 +124,7 @@
     </footer>
 
     <script>
+        const API_URL = "https://patitascomunidad-production.up.railway.app";
         const form = document.getElementById("formLogin");
         const mensaje = document.getElementById("mensaje");
 
@@ -151,9 +152,10 @@
             mensaje.style.color = "#555";
 
             try {
-                const res = await fetch("/api/login", {
+                const res = await fetch(`${API_URL}/api/login`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
+                    credentials: "include",
                     body: JSON.stringify({ correo, password })
                 });
 

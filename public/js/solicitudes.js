@@ -1,3 +1,5 @@
+const API_URL = "https://TU-URL-DE-RAILWAY.up.railway.app";
+
 function obtenerToken() {
     return sessionStorage.getItem("tokenAdmin");
 }
@@ -18,17 +20,18 @@ async function iniciarSesion() {
     if (password === null) return false;
 
     try {
-        const respuesta = await fetch("/api/login", {
+        const respuesta = await fetch(`${API_URL}/api/login`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
+            credentials: "include",
             body: JSON.stringify({
                 usuario: usuario.trim(),
                 password: password
             })
         });
-        
+
         const resultado = await respuesta.json();
 
         if (!respuesta.ok) {
@@ -51,13 +54,14 @@ async function cambiarEstado(idSolicitud, estadoNuevo) {
 
     try {
         const respuesta = await fetch(
-            "/api/solicitudes-adopcion/" + idSolicitud + "/estado",
+            `${API_URL}/api/solicitudes-adopcion/${idSolicitud}/estado`,
             {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": token
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     estadoSolicitud: estadoNuevo
                 })
@@ -80,6 +84,7 @@ async function cambiarEstado(idSolicitud, estadoNuevo) {
 
 async function cargarSolicitudes() {
     const lista = document.getElementById("listaSolicitudes");
+    if (!lista) return;
     const token = obtenerToken();
 
     // Si no hay sesión, pedir login
@@ -92,10 +97,11 @@ async function cargarSolicitudes() {
     }
 
     try {
-        const respuesta = await fetch("/api/solicitudes-adopcion", {
+        const respuesta = await fetch(`${API_URL}/api/solicitudes-adopcion`, {
             headers: {
                 "Authorization": obtenerToken()
-            }
+            },
+            credentials: "include"
         });
 
         // Si el token expiró o es inválido

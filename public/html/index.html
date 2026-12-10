@@ -246,6 +246,8 @@
     </footer>
 
     <script>
+        const API_URL = "https://patitascomunidad-production.up.railway.app";
+
         document.addEventListener("DOMContentLoaded", async () => {
             const banner = document.getElementById("bienvenidaUsuario");
             if (!banner) return;
@@ -257,7 +259,9 @@
             };
 
             try {
-                const res = await fetch("/api/usuario");
+                const res = await fetch(`${API_URL}/api/usuario-actual`, {
+                    credentials: "include"
+                });
                 if (res.ok) {
                     const data = await res.json();
                     const nombre = data?.usuario?.nombre || data?.nombre;
@@ -267,7 +271,7 @@
                     }
                 }
             } catch (e) {
-                // En entorno estático (GitHub Pages) no hay /api/usuario
+                // Si falla la conexión, intentamos con almacenamiento local o cookie
             }
 
             try {

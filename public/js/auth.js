@@ -1,10 +1,14 @@
+const API_URL = "https://TU-URL-DE-RAILWAY.up.railway.app";
+
 let todosLosPerritos = [];
 let usuarioActual = null;
 
 // Obtener datos de la sesión para agilizar la solicitud
 async function obtenerDatosUsuario() {
     try {
-        const res = await fetch("/api/usuario-actual");
+        const res = await fetch(`${API_URL}/api/usuario-actual`, {
+            credentials: "include"
+        });
         const data = await res.json();
         if (data.logueado) {
             usuarioActual = data.usuario;
@@ -17,6 +21,7 @@ async function obtenerDatosUsuario() {
 // Renderizar las tarjetas filtradas
 function mostrarPerritos(lista) {
     const listaPerritos = document.getElementById("listaPerritos");
+    if (!listaPerritos) return;
     listaPerritos.textContent = "";
 
     if (lista.length === 0) {
@@ -82,11 +87,12 @@ function mostrarPerritos(lista) {
             }
 
             try {
-                const respuesta = await fetch("/api/solicitudes-adopcion", {
+                const respuesta = await fetch(`${API_URL}/api/solicitudes-adopcion`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
                     },
+                    credentials: "include",
                     body: JSON.stringify({
                         idAnimal: perrito.idAnimal,
                         nombrePersona: nombrePersona.trim(),
@@ -123,10 +129,13 @@ function mostrarPerritos(lista) {
 // Cargar datos iniciales desde MySQL
 async function cargarPerritos() {
     const listaPerritos = document.getElementById("listaPerritos");
+    if (!listaPerritos) return;
     await obtenerDatosUsuario();
 
     try {
-        const respuesta = await fetch("/api/perritos");
+        const respuesta = await fetch(`${API_URL}/api/perritos`, {
+            credentials: "include"
+        });
 
         if (!respuesta.ok) {
             throw new Error("El servidor no pudo cargar los perritos.");

@@ -1,6 +1,7 @@
 require("dotenv").config();
 const path = require("path");
 const express = require("express");
+const cors = require("cors");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 const cookieParser = require("cookie-parser");
@@ -8,10 +9,22 @@ const conexion = require("./database");
 
 const app = express();
 const puerto = process.env.PORT || 3000;
+const esProduccion = process.env.NODE_ENV === "production" || Boolean(process.env.RAILWAY_ENVIRONMENT);
 
 // ======================
 // 1. MIDDLEWARES GLOBALES Y SESIONES
 // ======================
+app.set("trust proxy", 1);
+
+app.use(cors({
+    origin: [
+        "https://lucecitamendoza.github.io",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+    ],
+    credentials: true
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -22,7 +35,9 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         maxAge: 1000 * 60 * 60 * 2, // 2 horas
-        httpOnly: true
+        httpOnly: true,
+        sameSite: esProduccion ? "none" : "lax",
+        secure: esProduccion
     }
 }));
 
@@ -180,7 +195,10 @@ app.post("/api/logout", (req, res) => {
         if (err) {
             return res.status(500).json({ mensaje: "No se pudo cerrar la sesión." });
         }
-        res.clearCookie("connect.sid");
+        res.clearCookie("connect.sid", {
+            sameSite: esProduccion ? "none" : "lax",
+            secure: esProduccion
+        });
         res.json({ mensaje: "Sesión cerrada correctamente." });
     });
 });
